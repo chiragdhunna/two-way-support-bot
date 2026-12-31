@@ -139,13 +139,14 @@ Free text and templates on SMS, RCS and unknown channels are held during quiet h
 
 ## Opt out words
 
-A text counts only when it is exactly the word, ignoring case, spacing, punctuation and full width letters. `STOP.` counts and `please stop` or `do not stop` do not. A text of more than 4 words never counts.
+[Sent's default keywords](https://docs.sent.dm/reference/two-way-messaging.md) match the whole trimmed text, ignoring case. The bot also accepts conservative local opt-out and help forms, ignoring punctuation and full width letters. `STOP.` counts locally and `please stop` or `do not stop` do not. A text of more than 4 words never counts.
 
 | Words | Effect |
 | --- | --- |
-| `stop`, `cancel`, `unsubscribe`, `quit`, `end`, `stopall`, `revoke`, `optout`, and `stop all`, `opt out`, `stop` followed by `all`, `please` or `now` | The contact is marked opted out and an `opted_out` event is written. The app sends no reply. Every later send to the contact is refused |
-| `start`, `unstop`, `subscribe` | The flag is cleared and an `opted_in` event is written. The app sends no reply |
-| `yes` | The same as `start`, only for a contact who is opted out. Otherwise it is an ordinary text |
+| `stop`, `cancel`, `unsubscribe`, `quit`, `end` | Sent default opt-out keywords. The contact is marked opted out and an `opted_out` event is written. The app sends no reply. Every later send to the contact is refused |
+| `stopall`, `revoke`, `optout`, `stop all`, `opt out`, `stop` followed by `all`, `please` or `now`, and forms like `STOP.` | Local opt-outs only, with the same local effect. The app does not change the contact's opt-out flag in Sent for these forms |
+| `start`, `unstop`, `subscribe` | Sent default opt-in keywords. Only exact trimmed matches clear the local flag and write an `opted_in` event. The app sends no reply |
+| `yes` | Ordinary text. It does not clear an opt-out and receives no reply when the contact is opted out |
 | `help`, `info` | The help message goes out, also to an opted out contact, in any thread state and during quiet hours |
 
 Sent can report an opt out too. Only the exact `contact.opt_out` and `contact.opt_in` events change the flag. A boolean `payload.opt_out` wins over the event name, and a disagreement is logged as a warning. A send that Sent refuses with an opt out code sets it as well. While a contact is opted out, the bot stays silent and the console shows an Opted out label.

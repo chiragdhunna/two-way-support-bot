@@ -12,9 +12,11 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-# Words Sent and the carriers handle. A customer text that is exactly one of these never reaches the matcher.
-OPT_OUT_WORDS = frozenset({"stop", "cancel", "unsubscribe", "quit", "end", "stopall", "revoke", "optout"})
-OPT_IN_WORDS = frozenset({"start", "unstop", "subscribe", "yes"})
+# Sent's default keywords, plus conservative local opt-out aliases.
+SENT_OPT_OUT_WORDS = frozenset({"stop", "cancel", "unsubscribe", "quit", "end"})
+LOCAL_OPT_OUT_WORDS = frozenset({"stopall", "revoke", "optout"})
+OPT_OUT_WORDS = SENT_OPT_OUT_WORDS | LOCAL_OPT_OUT_WORDS
+OPT_IN_WORDS = frozenset({"start", "unstop", "subscribe"})
 HELP_WORDS = frozenset({"help", "info"})
 COMPLIANCE_WORDS = OPT_OUT_WORDS | OPT_IN_WORDS | HELP_WORDS | {"opt out", "stop all"}
 
