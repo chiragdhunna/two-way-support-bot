@@ -103,9 +103,12 @@ def _words(text: str) -> list[str]:
 def compliance_word(text: str) -> str | None:
     """The compliance keyword the whole text consists of, or None.
 
-    Case, full width letters, spacing and punctuation are ignored. `stop` may be followed only by `all`, `please` or
-    `now`, so `STOP ALL` and `stop please` count and `do not stop` or `please stop` do not.
+    Opt-in requires an exact, trimmed Sent keyword, ignoring case. For opt-out and help, full width letters, spacing
+    and punctuation are also ignored. `stop` may be followed only by `all`, `please` or `now`.
     """
+    exact = text.strip().lower()
+    if exact in OPT_IN_WORDS:
+        return exact
     words = _words(text)
     if not words or len(words) > MAX_WORDS_IN_KEYWORD_TEXT:
         return None
@@ -113,7 +116,7 @@ def compliance_word(text: str) -> str | None:
         return "stop"
     joined = " ".join(words)
     joined = {"opt out": "optout", "stop all": "stopall"}.get(joined, joined)
-    return joined if joined in OPT_OUT_WORDS | OPT_IN_WORDS | HELP_WORDS else None
+    return joined if joined in OPT_OUT_WORDS | HELP_WORDS else None
 
 
 def _core_value(core: str) -> Decimal | None:
@@ -304,7 +307,7 @@ class Bot:
         word = compliance_word(text)
         if word in OPT_OUT_WORDS:
             return BotDecision("opt_out", word=word)
-        if word in OPT_IN_WORDS and (opted_out or word != "yes"):
+        if word in OPT_IN_WORDS:
             return BotDecision("opt_in", word=word)
         if word in HELP_WORDS:
             # Help is answered even for a contact who opted out. The caller decides how that reply is sent.

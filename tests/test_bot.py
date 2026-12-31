@@ -137,16 +137,23 @@ def test_opt_out_words_stop_everything_and_send_nothing(bot: Bot, text: str) -> 
     assert (decision.kind, decision.reply) == ("opt_out", None)
 
 
-@pytest.mark.parametrize("text", ["START", "unstop", "Subscribe", "start."])
+@pytest.mark.parametrize("text", ["START", "unstop", "Subscribe", "  start  "])
 def test_opt_in_words_restore_replies_without_a_reply_of_their_own(bot: Bot, text: str) -> None:
     for opted_out in (True, False):
         decision = bot.decide(text, OWNER, opted_out=opted_out)
         assert (decision.kind, decision.reply) == ("opt_in", None)
 
 
-def test_yes_opts_back_in_only_for_a_contact_who_opted_out(bot: Bot) -> None:
-    assert bot.decide("yes", OWNER, opted_out=True).kind == "opt_in"
-    assert bot.decide("yes", OWNER, opted_out=False).kind == "miss"
+@pytest.mark.parametrize("text", ["yes", "YES", "start.", "\uff35\uff2e\uff33\uff34\uff2f\uff30", "subscribe please"])
+def test_nondocumented_opt_in_forms_do_not_clear_opt_out(bot: Bot, text: str) -> None:
+    assert bot.decide(text, OWNER, opted_out=True).kind == "silent"
+    assert bot.decide(text, OWNER, opted_out=False).kind != "opt_in"
+
+
+def test_yes_can_be_used_as_an_ordinary_knowledge_keyword() -> None:
+    with_yes = valid_file().replace("keywords: [contact, email,", 'keywords: [contact, "yes", email,')
+    knowledge = parse_knowledge(with_yes, max_chars=1000)
+    assert any(intent.id == "contact" and intent.terms.score("yes") for intent in knowledge.intents)
 
 
 @pytest.mark.parametrize("text", ["HELP", "help", "Info"])

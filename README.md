@@ -222,7 +222,7 @@ pytest -q
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/support_test pytest -q
 ```
 
-`pytest -q` reports 1119 passed on SQLite and needs no Sent key. With `TEST_DATABASE_URL` set to a throwaway Postgres database the same suite runs there, and CI runs both. The Sent side is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves. `ruff`, `mypy`, the prose check and `pip-audit` run in CI too, see [CONTRIBUTING.md](CONTRIBUTING.md).
+`pytest -q` reports 1127 passed on SQLite and needs no Sent key. With `TEST_DATABASE_URL` set to a throwaway Postgres database the same suite runs there, and CI runs both. The Sent side is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves. `ruff`, `mypy`, the prose check and `pip-audit` run in CI too, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limitations
 
@@ -248,7 +248,7 @@ WhatsApp allows free text only within 24 hours of the customer's last message. T
 
 **What happens on STOP?**
 
-STOP, CANCEL, UNSUBSCRIBE, QUIT, END, STOPALL, REVOKE, OPTOUT and the forms `STOP ALL` and `OPT OUT` mark the contact as opted out. The app sends nothing back, the console shows the thread as opted out, and every later reply is refused until the customer sends START. HELP still gets the help text.
+STOP, CANCEL, UNSUBSCRIBE, QUIT and END are Sent default opt-out keywords. The app also marks the contact opted out locally for STOPALL, REVOKE, OPTOUT and forms such as `STOP ALL` and `OPT OUT`. The app does not update the contact flag in Sent for these local forms. The app sends nothing back, the console shows the thread as opted out, and normal replies are refused until an exact START, UNSTOP or SUBSCRIBE, or a Sent opt-in event. YES does not clear an opt-out. HELP still gets the help text.
 
 **Why does the order lookup need the same phone number?**
 

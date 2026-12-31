@@ -138,6 +138,18 @@ def test_stop_closes_the_contact_and_start_reopens_it(mock: MockSent) -> None:
     assert state(mock, send(mock, text="after start"))[1] is None
 
 
+def test_mock_consent_matches_sent_default_keywords(mock: MockSent) -> None:
+    mock.inbound(A, "STOPALL", deliver=False)
+    assert A not in mock.opted_out
+    mock.inbound(A, "STOP", deliver=False)
+    mock.inbound(A, "YES", deliver=False)
+    assert A in mock.opted_out
+    assert state(mock, send(mock, text="after yes")) == ("FILTERED", "BUSINESS_004")
+    mock.inbound(A, "SUBSCRIBE", deliver=False)
+    assert A not in mock.opted_out
+    assert state(mock, send(mock, text="after subscribe"))[1] is None
+
+
 def test_a_stop_message_does_not_count_as_a_reply_but_start_does(mock: MockSent) -> None:
     mock.inbound(A, "STOP", deliver=False)
     mock.opted_out.discard(A)  # consent restored by other means, so only the conversation rule is left
